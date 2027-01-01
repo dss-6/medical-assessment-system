@@ -1,7 +1,7 @@
 # Setup
 
-## 1. Database (Vercel)
-Open the project in Vercel, then Storage, then create a Neon Postgres database on the free plan, in Singapore if offered. Copy its `DATABASE_URL`.
+## 1. Website and database (Vercel)
+In Vercel choose Add New, Project, and import this repository (Vercel asks to be installed on GitHub the first time). Set **Root Directory** to `frontend` and deploy. Then open the project, go to Storage, then create a Neon Postgres database on the free plan, in Singapore if offered. Copy its `DATABASE_URL`.
 
 ## 2. Google Drive access
 1. In Google Cloud Console, create a project and enable the **Google Drive API**.
