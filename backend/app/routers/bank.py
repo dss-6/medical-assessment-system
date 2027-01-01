@@ -10,7 +10,7 @@ from ..models import (DriveRoot, ExtractionIssue, Job, MediaBlob, Paper, PaperQu
                       SourceFile, SyncRun, User)
 from ..security import admin, audit
 from ..services import ingest
-from ..services.drive import FOLDER, Drive, DriveError, account
+from ..services.drive import FOLDER, Drive, DriveError, load_key
 from ..services.subjects import SUBJECTS
 
 r = APIRouter(prefix="/api/admin", dependencies=[Depends(admin)])
@@ -21,14 +21,14 @@ EXAMS = ["FMGE", "NEET PG", "INI-CET"]
 
 @r.get("/kb")
 def kb(db: Session = Depends(get_db)):
-    acc = account()
+    acc, problem = load_key()
     runs = db.scalars(select(SyncRun).order_by(SyncRun.id.desc()).limit(10)).all()
     jobs = db.scalars(select(Job).where(Job.status.in_(["queued", "running"])).order_by(Job.id)).all()
     qn = dict(db.execute(select(Question.file_id, func.count()).group_by(Question.file_id)).all())
     ap = dict(db.execute(select(Question.file_id, func.count()).where(Question.status == "approved").group_by(Question.file_id)).all())
     iss = dict(db.execute(select(ExtractionIssue.file_id, func.count()).group_by(ExtractionIssue.file_id)).all())
     files = db.scalars(select(SourceFile).order_by(SourceFile.role.desc(), SourceFile.path, SourceFile.name)).all()
-    return {"connected": bool(acc), "share_with": acc["client_email"] if acc else None,
+    return {"connected": bool(acc), "share_with": acc["client_email"] if acc else None, "problem": problem,
             "roots": [{"id": x.id, "name": x.name, "folder_id": x.folder_id} for x in db.scalars(select(DriveRoot).where(DriveRoot.active))],
             "runs": [{"id": x.id, "status": x.status, "counts": x.counts, "error": x.error, "at": x.started_at} for x in runs],
             "jobs": [{"id": j.id, "kind": j.kind, "status": j.status, "file_id": j.payload.get("file_id")} for j in jobs],
